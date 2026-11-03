@@ -3047,39 +3047,10 @@ def _emit_metric_stubs(out_dir: pathlib.Path, view_map: dict | None = None) -> i
 # breakdown tables the modal shows, methodology + sources, related-metric links,
 # and Dataset + BreadcrumbList JSON-LD, with a CTA into the interactive chart at
 # /#{mid}. The per-view stubs (/m/{mid}/{view}/) still redirect + canonicalise here.
-LANDING_TEMPLATE = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>{title}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="{description}">
-<link rel="canonical" href="{canonical}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#fafaf7">
-<meta property="og:title" content="{og_title}">
-<meta property="og:description" content="{description}">
-<meta property="og:url" content="{canonical}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="muslimdata.in">
-<meta property="og:image" content="{og_image}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{og_image_alt}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{og_title}">
-<meta name="twitter:description" content="{description}">
-<meta name="twitter:image" content="{og_image}">
-<script>/* Share recipients land in the interactive modal (the share button
-copies this page's URL with ?open=1) while the page itself stays the
-indexable, no-JS surface for crawlers and direct visits - the same hop the
-per-view stubs make. */
-if(new URLSearchParams(location.search).has('open'))location.replace('/#{mid}');</script>
-<script src="/js/analytics.js" defer></script>
-<style>
-  :root {
+# Landing-page CSS, shared by LANDING_TEMPLATE and STATE_TEMPLATE via the
+# /*LANDING_CSS*/ marker (same trick as /*NARRATIVE_CSS*/) so a state page
+# cannot drift visually from a metric page.
+LANDING_CSS = """  :root {
     --fg:#1a1a1a; --muted:#666; --bg:#fafaf7; --card:#fff; --rule:#e6e3da;
     --muslim:#7b1d22; --accent:#2c5f8a; --positive:#065F46; --negative:#991B1B;
   }
@@ -3139,7 +3110,41 @@ if(new URLSearchParams(location.search).has('open'))location.replace('/#{mid}');
   hr { border:none; border-top:1px solid var(--rule); margin:36px 0 0; }
   footer { font-size:13px; color:var(--muted); margin-top:24px; }
   @media (max-width:560px) { h1 { font-size:24px; } .hero-value { font-size:2rem; } .masthead-nav { margin-left:0; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; } }"""
+
+LANDING_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fafaf7">
+<meta property="og:title" content="{og_title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="muslimdata.in">
+<meta property="og:image" content="{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{og_image_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{og_title}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{og_image}">
+<script>/* Share recipients land in the interactive modal (the share button
+copies this page's URL with ?open=1) while the page itself stays the
+indexable, no-JS surface for crawlers and direct visits - the same hop the
+per-view stubs make. */
+if(new URLSearchParams(location.search).has('open'))location.replace('/#{mid}');</script>
+<script src="/js/analytics.js" defer></script>
+<style>
+/*LANDING_CSS*/
   /*NARRATIVE_CSS*/
 </style>
 {jsonld}
@@ -3514,6 +3519,7 @@ def _emit_metric_landings(out_dir: pathlib.Path, view_map: dict | None = None) -
             "{national_html}": national_html,
             "{breakdowns_html}": breakdowns_html,
             "{narrative_html}": narr_html,
+            "/*LANDING_CSS*/": LANDING_CSS,
             "/*NARRATIVE_CSS*/": NARRATIVE_CSS,
             "{about_html}": about_html,
             "{related_html}": related_html,
@@ -3978,6 +3984,12 @@ def _emit_llms_txt(out_dir: pathlib.Path) -> None:
         src = (m.get("sources") or {}).get("primary", "")
         L.append(f"- {name} ({span}{'; source: ' + src if src else ''}): "
                  f"{SITE_URL}/m/{mid}/ | data: {SITE_URL}/canonical/{mid}.csv")
+    L += ["", "## States",
+          "- One page per state or UT at /s/{slug}/, listing that state's Muslim figures",
+          "  across the indicators with state-level data. Only some sources publish a Hindu",
+          "  comparison at state level; the page says which.",
+          ]
+    L += [f"- {name}: {SITE_URL}/s/{slug}/" for _c, name, slug in _eligible_states()]
     L += ["", "## MCP",
           f"- MCP server (Model Context Protocol, streamable HTTP): {SITE_URL}/mcp",
           "- Tools: list_metrics, get_metric, compare. Read-only, no auth; serves the",
@@ -3989,6 +4001,341 @@ def _emit_llms_txt(out_dir: pathlib.Path) -> None:
           f"- About and methodology: {SITE_URL}/about/",
           f"- Per-source methodology runbooks: {SITE_URL}/runbooks/"]
     (out_dir / "llms.txt").write_text("\n".join(L) + "\n")
+
+
+# ----- State pages -----
+# 21% of search impressions carry a state name ("tamil sex ratio muslim",
+# "marathi sex ratio 2021 muslim") at an average position of 6.7, because the
+# data exists only inside a by-state tab and has no indexable page of its own.
+# STATE_METRICS is the carded set with state-level Muslim rows; only 4 of the 7
+# also publish a Hindu figure at that geography, so the page must say where a
+# comparison does not exist rather than render a blank cell.
+STATE_METRICS = ["pop-share", "sex-ratio", "lit-7plus", "urban-share",
+                 "mpce", "mla-share", "prison-rate-per-100k"]
+
+# A page needs enough on it to be worth indexing. Ladakh (1 metric) is the only
+# exclusion; Telangana (3) is kept because it has real search demand and its
+# gap is explainable, see STATE_NOTE.
+STATE_MIN_METRICS = 3
+
+# Explicit slugs, not derived: the only slug-ish code in the repo strips digits
+# and would mangle "Jammu & Kashmir" and friends. Keyed by canonical geography
+# code so a label edit cannot silently change a published URL.
+STATE_SLUG = {
+    "IN-S01": "jammu-and-kashmir",  "IN-S02": "himachal-pradesh",
+    "IN-S03": "punjab",             "IN-S04": "chandigarh",
+    "IN-S05": "uttarakhand",        "IN-S06": "haryana",
+    "IN-S07": "delhi",              "IN-S08": "rajasthan",
+    "IN-S09": "uttar-pradesh",      "IN-S10": "bihar",
+    "IN-S11": "sikkim",             "IN-S12": "arunachal-pradesh",
+    "IN-S13": "nagaland",           "IN-S14": "manipur",
+    "IN-S15": "mizoram",            "IN-S16": "tripura",
+    "IN-S17": "meghalaya",          "IN-S18": "assam",
+    "IN-S19": "west-bengal",        "IN-S20": "jharkhand",
+    "IN-S21": "odisha",             "IN-S22": "chhattisgarh",
+    "IN-S23": "madhya-pradesh",     "IN-S24": "gujarat",
+    "IN-S25": "daman-and-diu",      "IN-S26": "dadra-and-nagar-haveli",
+    "IN-S27": "maharashtra",        "IN-S28": "andhra-pradesh",
+    "IN-S29": "karnataka",          "IN-S30": "goa",
+    "IN-S31": "lakshadweep",        "IN-S32": "kerala",
+    "IN-S33": "tamil-nadu",         "IN-S34": "puducherry",
+    "IN-S35": "andaman-and-nicobar-islands",
+    "IN-S36": "telangana",          "IN-S37": "ladakh",
+}
+
+# Why a state carries fewer metrics than its neighbours. Without this the page
+# reads as broken rather than as an honest consequence of how the data was
+# collected.
+STATE_NOTE = {
+    "IN-S36": "Telangana was formed in 2014, after the 2011 Census, so its "
+              "Census-derived figures (population share, sex ratio, literacy, "
+              "urban share) are counted under undivided Andhra Pradesh and are "
+              "not shown separately here.",
+    "IN-S25": "Daman & Diu merged with Dadra & Nagar Haveli in 2020. Figures "
+              "here are for the pre-merger territory as each source reported it.",
+    "IN-S26": "Dadra & Nagar Haveli merged with Daman & Diu in 2020. Figures "
+              "here are for the pre-merger territory as each source reported it.",
+}
+
+
+def _state_link(code: str) -> str:
+    """State display name, linked to its page when it has one. The by-state
+    tables are the only crawlable path into /s/, exactly as the card-title
+    anchor is the only path into /m/ (commit 4b7bfa2); without this the state
+    pages are born orphans."""
+    label = html.escape(state_label(code))
+    slug = STATE_SLUG.get(code)
+    if not slug or not _state_page_exists(slug):
+        return label
+    return f'<a href="/s/{slug}/">{label}</a>'
+
+
+_STATE_PAGE_SLUGS: set | None = None
+
+
+def _state_page_exists(slug: str) -> bool:
+    """Linked only where a page is actually emitted, so a link can never 404."""
+    global _STATE_PAGE_SLUGS
+    if _STATE_PAGE_SLUGS is None:
+        _STATE_PAGE_SLUGS = {sl for _c, _n, sl in _eligible_states()}
+    return slug in _STATE_PAGE_SLUGS
+
+
+def _state_rows(mid: str) -> list[dict]:
+    """State-level canonical rows for one metric, INCLUDING residence-split
+    rows. load_metric defaults to residence="all", which silently drops all 96
+    of mpce's state rows because its state cut is urban/rural only, with no
+    all-residence figure. Reading those with the default filter and taking one
+    of them would publish the rural number as if it were the state's."""
+    return [r for r in load_metric(mid, residence=None)
+            if r["geography_level"] == "state"]
+
+
+def _state_index() -> dict:
+    """Pivot the metric-first canonical into state-first:
+    {geo_code: {metric_id: (year, muslim, hindu_or_None)}}, each metric at its
+    OWN latest year for that state (sources differ in vintage). Only states
+    with a Muslim row are included, because that is what the page is about."""
+    idx: dict = {}
+    for mid in STATE_METRICS:
+        rows = _state_rows(mid)
+        newest: dict = {}                 # geo -> that state's latest year
+        for r in rows:
+            g, y = r["geography_code"], int(r["year"])
+            newest[g] = max(y, newest.get(g, y))
+        # geo -> {religion: {residence: value}} at that state's latest year
+        cell: dict = {}
+        for r in rows:
+            g = r["geography_code"]
+            if int(r["year"]) == newest[g]:
+                res = (r.get("residence") or "all").strip() or "all"
+                cell.setdefault(g, {}).setdefault(r["religion"], {})[res] = float(r["value"])
+        for g, rels in cell.items():
+            muslim = rels.get("muslim")
+            if not muslim:
+                continue
+            hindu = (rels.get("hindu") or {}).get("all")
+            if "all" in muslim:
+                rec = {"year": newest[g], "value": muslim["all"], "hindu": hindu, "split": None}
+            else:
+                # No all-residence figure (mpce). Carry the urban/rural pair
+                # rather than inventing a single number we have no weights for.
+                rec = {"year": newest[g], "value": None, "hindu": hindu,
+                       "split": {k: muslim[k] for k in ("urban", "rural") if k in muslim}}
+                if not rec["split"]:
+                    continue
+            idx.setdefault(g, {})[mid] = rec
+    return idx
+
+
+def _eligible_states() -> list[tuple[str, str, str]]:
+    """(code, display name, slug) for every state with enough metrics to carry
+    a page, name-sorted. Aborts the build on a missing slug: a silent fallback
+    would publish a URL derived from a display label."""
+    out = []
+    for code, metrics in _state_index().items():
+        if len(metrics) < STATE_MIN_METRICS:
+            continue
+        slug = STATE_SLUG.get(code)
+        if not slug:
+            sys.exit(f"STATE_SLUG missing entry for {code} ({state_label(code)}) - add it.")
+        out.append((code, state_label(code), slug))
+    return sorted(out, key=lambda x: x[1])
+
+
+# Short topic word per metric, for state-page titles. Query-shaped: searches
+# read "tamil sex ratio muslim", not "sex ratio of Muslims in India".
+STATE_TOPIC = {
+    "pop-share": "population", "sex-ratio": "sex ratio", "lit-7plus": "literacy",
+    "urban-share": "urban share", "mpce": "spending", "mla-share": "MLAs",
+    "prison-rate-per-100k": "incarceration",
+}
+
+STATE_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fafaf7">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="muslimdata.in">
+<meta property="og:image" content="{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{og_image_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{og_image}">
+<script src="/js/analytics.js" defer></script>
+<style>
+/*LANDING_CSS*/
+  .state-table td:first-child { white-space: normal; }
+  .state-na { color: var(--muted); font-style: italic; }
+  .state-split { white-space: nowrap; }
+  .state-note { font-size: 14px; color: var(--fg); background: #f4f7fa;
+    border-left: 3px solid var(--accent); border-radius: 6px;
+    padding: 10px 14px; margin: 14px 0; line-height: 1.55; max-width: 56em; }
+</style>
+{jsonld}
+</head>
+<body>
+<div class="page">
+<div class="masthead">
+  <a class="masthead-brand" href="/">muslimdata.in</a>
+  <nav class="masthead-nav">
+    <a href="/">Dashboard</a>
+    <a href="/about/">About</a>
+  </nav>
+  <p class="masthead-meta">Last updated {timestamp}</p>
+</div>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">{h1}</span></nav>
+<h1>{h1}</h1>
+<p class="lede">{lede}</p>
+{note_html}
+{table_html}
+{foot_note}
+<hr>
+<footer><p>Every value traces to a primary source with the original file archived and checksummed. muslimdata.in is independent, non-commercial, and <a href="https://github.com/iqbash1/indian-muslims-dashboard">open source</a>. Last updated {timestamp}.</p></footer>
+</div>
+</body>
+</html>
+"""
+
+
+def _state_seo(name: str, metrics: dict) -> tuple[str, str]:
+    """(title, description) for a state page, composed from the metrics that
+    state actually has. Honours the same rules Check D enforces on landings:
+    no em/en dashes, title <= 70, description 90-160, unique per page."""
+    topics = [STATE_TOPIC[m] for m in STATE_METRICS if m in metrics]
+    title = f"Muslims in {name}: " + ", ".join(topics[:3])
+    while len(title) > 70 and len(topics) > 1:
+        topics = topics[:-1]
+        title = f"Muslims in {name}: " + ", ".join(topics[:3])
+    if len(title) > 70:
+        title = f"Muslims in {name}"
+
+    lead = ", ".join(t for t in (STATE_TOPIC[m] for m in STATE_METRICS if m in metrics))
+    n_cmp = sum(1 for r in metrics.values() if r["hindu"] is not None)
+    desc = (f"Muslim {lead} in {name}, "
+            + (f"set beside Hindu figures on {n_cmp} of them. " if n_cmp
+               else "from primary government sources. ")
+            + f"{len(metrics)} indicators, each linking to its method and free CSV.")
+    if len(desc) > 160:
+        desc = (f"Muslim {lead.split(',')[0]} and more in {name}, with Hindu "
+                f"comparison where published. {len(metrics)} indicators, each "
+                f"linking to its method and free CSV.")
+    if len(desc) < 90:
+        desc += " Figures are from the Census, NSS and NCRB."
+    return title, desc[:160]
+
+
+def _emit_state_pages(out_dir: pathlib.Path) -> int:
+    """One indexable page per state, listing that state's Muslim figures across
+    the metrics with state-level data. Exists because ~21% of search
+    impressions carry a state name and had nowhere to land: the data was only
+    inside a by-state tab. Returns the count written."""
+    import yaml as _yaml
+    with (REPO_ROOT / "manifest" / "metrics.yaml").open() as f:
+        meta = _yaml.safe_load(f)
+    names = {m["id"]: m.get("name", m["id"]) for m in meta["metrics"]}
+
+    idx = _state_index()
+    timestamp = dt.datetime.now().strftime("%-d %B %Y")
+    root = out_dir / "s"
+    root.mkdir(parents=True, exist_ok=True)
+    written = 0
+
+    for code, name, slug in _eligible_states():
+        metrics = idx[code]
+        title, desc = _state_seo(name, metrics)
+        h1 = f"Muslims in {name}"
+
+        rows, any_missing = [], False
+        for mid in STATE_METRICS:
+            rec = metrics.get(mid)
+            if not rec:
+                continue
+            unit, _hib = _metric_unit_hib(mid)
+            if rec["split"] is not None:
+                muslim = ('<span class="state-split">'
+                          + ", ".join(f"{k} {fmt_num(v, unit)}"
+                                      for k, v in rec["split"].items()) + "</span>")
+            else:
+                muslim = html.escape(fmt_num(rec["value"], unit))
+            if rec["hindu"] is not None:
+                hindu = html.escape(fmt_num(rec["hindu"], unit))
+            else:
+                hindu = '<span class="state-na">not published</span>'
+                any_missing = True
+            rows.append(
+                f'<tr><td><a href="/m/{html.escape(mid)}/">{html.escape(names.get(mid, mid))}</a></td>'
+                f'<td>{muslim}</td><td>{hindu}</td><td>{rec["year"]}</td></tr>')
+
+        table_html = (
+            f'<h2>Latest figures for {html.escape(name)}</h2>'
+            '<table class="state-table"><tr><th>Indicator</th><th>Muslim</th>'
+            '<th>Hindu</th><th>Year</th></tr>' + "".join(rows) + "</table>")
+
+        note = STATE_NOTE.get(code, "")
+        note_html = f'<p class="state-note">{html.escape(note)}</p>' if note else ""
+
+        foot = []
+        if any_missing:
+            foot.append("Where the Hindu column reads \"not published\", the source "
+                        "does not report that indicator by religion at state level. "
+                        "The national page for each indicator carries the full "
+                        "community comparison.")
+        foot.append("Each indicator links to its own page, where the method, the "
+                    "primary source and a downloadable CSV are set out.")
+        foot_note = "".join(f'<p class="src-note">{html.escape(t)}</p>' for t in foot)
+
+        crumbs = {
+            "@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": h1,
+                 "item": f"{SITE_URL}/s/{slug}/"},
+            ],
+        }
+        jsonld = ('<script type="application/ld+json">\n'
+                  + json.dumps(crumbs, indent=2, ensure_ascii=False) + "\n</script>")
+
+        page = STATE_TEMPLATE
+        for k, v in {
+            "{title}": html.escape(title),
+            "{description}": html.escape(desc),
+            "{canonical}": f"{SITE_URL}/s/{slug}/",
+            "{og_image}": f"{SITE_URL}/og/default.png",
+            "{og_image_alt}": html.escape(
+                f"{h1}: indicators with Hindu and all-India baselines on muslimdata.in"),
+            "{h1}": html.escape(h1),
+            "{lede}": html.escape(
+                f"How Muslims in {name} compare on the indicators this dashboard "
+                f"tracks, drawn from primary government sources."),
+            "{note_html}": note_html,
+            "{table_html}": table_html,
+            "{foot_note}": foot_note,
+            "{timestamp}": timestamp,
+            "/*LANDING_CSS*/": LANDING_CSS,
+        }.items():
+            page = page.replace(k, v)
+        page = page.replace("{jsonld}", jsonld)
+
+        d = root / slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(page)
+        written += 1
+    return written
 
 
 def _emit_sitemap(out_dir: pathlib.Path) -> None:
@@ -4007,6 +4354,12 @@ def _emit_sitemap(out_dir: pathlib.Path) -> None:
         # Dates are YYYY-MM-DD strings; lexicographic max is correct, '' loses.
         csv_date = _git_last_date(f"canonical/{mid}.csv")
         entries.append((f"{SITE_URL}/m/{mid}/", max(csv_date, build_date), "monthly", "0.8"))
+    # State pages: as fresh as the newest canonical they draw on, or the
+    # template, whichever moved last.
+    state_src = max((_git_last_date(f"canonical/{mid}.csv") for mid in STATE_METRICS),
+                    default="")
+    for _code, _name, slug in _eligible_states():
+        entries.append((f"{SITE_URL}/s/{slug}/", max(state_src, build_date), "monthly", "0.7"))
     P = ['<?xml version="1.0" encoding="UTF-8"?>',
          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, lastmod, cf, pr in entries:
@@ -4206,6 +4559,7 @@ def build() -> None:
     # into the #{mid}/{view} modal tab, canonical -> the landing page).
     _emit_metric_landings(OUT_PATH.parent, view_map)
     _emit_metric_stubs(OUT_PATH.parent, view_map)
+    n_states = _emit_state_pages(OUT_PATH.parent)
 
     # Emit the About page at /about/index.html.
     _emit_about_page(OUT_PATH.parent, substitutions["{timestamp}"])
@@ -4221,6 +4575,7 @@ def build() -> None:
     print(f"wrote {analytics_out.relative_to(REPO_ROOT)} ({len(js_text):,} bytes)")
     print("wrote docs/llms.txt + docs/sitemap.xml (SEO / AI discoverability)")
     print(f"wrote docs/api/ ({n_api} JSON endpoints for assistants/scripts)")
+    print(f"wrote docs/s/ ({n_states} state pages)")
 
 
 # ============================================================================
@@ -5283,7 +5638,7 @@ def _state_details(metric_id: str, unit: str, value_label: str | None = None) ->
     trs = []
     for g in order:
         b = by_geo[g]
-        cells = f'<td>{html.escape(state_label(g))}</td>' + numcell(b, feature, bar=True)
+        cells = f'<td>{_state_link(g)}</td>' + numcell(b, feature, bar=True)
         if has_hindu:
             cells += numcell(b, "hindu", sortable=False)
         trs.append(f"<tr>{cells}</tr>")
@@ -5567,7 +5922,7 @@ def _state_residence_details(metric_id: str, unit: str) -> str:
         return f'<td data-sort="{v:.4f}">{fmt_num(v, unit)}</td>'
 
     trs = "".join(
-        f'<tr><td>{html.escape(state_label(c))}</td>{cell(c, "urban")}{cell(c, "rural")}</tr>'
+        f'<tr><td>{_state_link(c)}</td>{cell(c, "urban")}{cell(c, "rural")}</tr>'
         for c in states)
     head = ('<tr><th class="sortable" data-col="0">State / UT</th>'
             '<th class="sortable" data-col="1" data-type="num">Urban</th>'
@@ -5937,7 +6292,7 @@ def _assemblies_view() -> str:
         m = re.search(r"\((\d+)/(\d+)", r.get("denominator") or "")
         seats = f"{int(m.group(1))} of {int(m.group(2))}" if m else ""
         recs.append((state_label(g), int(r["year"]), seats, float(r["value"]),
-                     pop.get(g)))
+                     pop.get(g), g))
     recs.sort(key=lambda t: -t[3])
     n_zero = sum(1 for t in recs if t[3] == 0)
     agg = _nat_by_religion("mla-share").get("muslim")
@@ -5952,7 +6307,7 @@ def _assemblies_view() -> str:
     fmax = max(max(t[3] for t in recs),
                max((t[4] for t in recs if t[4] is not None), default=0)) or 1.0
     trs = []
-    for name, yr, seats, val, pshare in recs:
+    for name, yr, seats, val, pshare, gcode in recs:
         # Same left-anchored bar-with-value grammar as the by-state tables,
         # doubled: seat-share bar over a grey population bar on one scale,
         # so representation reads against presence in every row. Seat share
@@ -5961,7 +6316,7 @@ def _assemblies_view() -> str:
         pop_cell = f"{_round_str(pshare, 1)}%" if pshare is not None else "n/a"
         pop_bar = (f'<span class="tbar-pop" style="width:{round(pshare / fmax * 100, 1)}%"></span>'
                    if pshare is not None else "")
-        trs.append(f'<tr><td>{html.escape(name)}</td>'
+        trs.append(f'<tr><td>{_state_link(gcode)}</td>'
                    f'<td data-sort="{yr}">{yr}</td>'
                    f'<td>{html.escape(seats)}</td>'
                    f'<td class="tbar-cell" data-sort="{val:.4f}">'

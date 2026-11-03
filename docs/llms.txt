@@ -34,6 +34,47 @@ muslimdata.in is a static, source-traceable dashboard of living-conditions indic
 - Incarceration rate (2022; source: ncrb-prison): https://muslimdata.in/m/prison-rate-per-100k/ | data: https://muslimdata.in/canonical/prison-rate-per-100k.csv
 - Communal incidents recorded by police (2015-2023; source: ncrb-crime): https://muslimdata.in/m/communal-incidents-govt/ | data: https://muslimdata.in/canonical/communal-incidents-govt.csv
 
+## States
+- One page per state or UT at /s/{slug}/, listing that state's Muslim figures
+  across the indicators with state-level data. Only some sources publish a Hindu
+  comparison at state level; the page says which.
+- Andaman & Nicobar Islands: https://muslimdata.in/s/andaman-and-nicobar-islands/
+- Andhra Pradesh: https://muslimdata.in/s/andhra-pradesh/
+- Arunachal Pradesh: https://muslimdata.in/s/arunachal-pradesh/
+- Assam: https://muslimdata.in/s/assam/
+- Bihar: https://muslimdata.in/s/bihar/
+- Chandigarh: https://muslimdata.in/s/chandigarh/
+- Chhattisgarh: https://muslimdata.in/s/chhattisgarh/
+- Dadra & Nagar Haveli: https://muslimdata.in/s/dadra-and-nagar-haveli/
+- Daman & Diu: https://muslimdata.in/s/daman-and-diu/
+- Goa: https://muslimdata.in/s/goa/
+- Gujarat: https://muslimdata.in/s/gujarat/
+- Haryana: https://muslimdata.in/s/haryana/
+- Himachal Pradesh: https://muslimdata.in/s/himachal-pradesh/
+- Jammu & Kashmir: https://muslimdata.in/s/jammu-and-kashmir/
+- Jharkhand: https://muslimdata.in/s/jharkhand/
+- Karnataka: https://muslimdata.in/s/karnataka/
+- Kerala: https://muslimdata.in/s/kerala/
+- Lakshadweep: https://muslimdata.in/s/lakshadweep/
+- Madhya Pradesh: https://muslimdata.in/s/madhya-pradesh/
+- Maharashtra: https://muslimdata.in/s/maharashtra/
+- Manipur: https://muslimdata.in/s/manipur/
+- Meghalaya: https://muslimdata.in/s/meghalaya/
+- Mizoram: https://muslimdata.in/s/mizoram/
+- NCT of Delhi: https://muslimdata.in/s/delhi/
+- Nagaland: https://muslimdata.in/s/nagaland/
+- Odisha: https://muslimdata.in/s/odisha/
+- Puducherry: https://muslimdata.in/s/puducherry/
+- Punjab: https://muslimdata.in/s/punjab/
+- Rajasthan: https://muslimdata.in/s/rajasthan/
+- Sikkim: https://muslimdata.in/s/sikkim/
+- Tamil Nadu: https://muslimdata.in/s/tamil-nadu/
+- Telangana: https://muslimdata.in/s/telangana/
+- Tripura: https://muslimdata.in/s/tripura/
+- Uttar Pradesh: https://muslimdata.in/s/uttar-pradesh/
+- Uttarakhand: https://muslimdata.in/s/uttarakhand/
+- West Bengal: https://muslimdata.in/s/west-bengal/
+
 ## MCP
 - MCP server (Model Context Protocol, streamable HTTP): https://muslimdata.in/mcp
 - Tools: list_metrics, get_metric, compare. Read-only, no auth; serves the

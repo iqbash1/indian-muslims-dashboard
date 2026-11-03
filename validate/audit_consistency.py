@@ -182,6 +182,27 @@ def check_share_links() -> list[str]:
         for sub in sorted(d.glob("*/")):
             if (mid, sub.name) not in live_views:
                 errors.append(f"docs/m/{mid}/{sub.name}/ exists but the card has no '{sub.name}' tab (stale stub)")
+    # State pages (docs/s/) are a second generated page type. Check C is the
+    # guard that stops a generated directory outliving what generates it, so it
+    # has to cover them too: build.py is the SSOT for which states qualify.
+    import importlib.util as _ilu
+    spec = _ilu.spec_from_file_location("_bld", REPO / "dashboard" / "build.py")
+    _bld = _ilu.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(_bld)
+        expected_states = {slug for _c, _n, slug in _bld._eligible_states()}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"could not load build.py to list eligible states: {e}")
+        expected_states = None
+    if expected_states is not None:
+        for slug in sorted(expected_states):
+            if not (DOCS / "s" / slug / "index.html").exists():
+                errors.append(f"state {slug}: docs/s/{slug}/index.html missing")
+        for d in sorted((DOCS / "s").glob("*/")):
+            if d.name not in expected_states:
+                errors.append(f"docs/s/{d.name}/ exists but no state page generates for it "
+                              f"(dropped below the metric threshold? git rm it)")
+
     expected_pngs = ({f"{mid}.png" for mid in live_cards}
                      | {f"{m}-{v}.png" for m, v in live_views}
                      | {"default.png"})
@@ -202,6 +223,12 @@ def check_seo_heads() -> list[str]:
 
     pages = [DOCS / "index.html"]
     pages += sorted(p for p in (DOCS / "m").glob("*/index.html"))
+    # State pages obey the same head rules, including the cross-surface
+    # duplicate-title check, except the "(vintage)" paren: a state page spans
+    # several data vintages and cannot honestly name one.
+    state_pages = sorted(p for p in (DOCS / "s").glob("*/index.html"))
+    pages += state_pages
+    state_set = set(state_pages)
     errors: list[str] = []
     seen_titles: dict[str, str] = {}
     for page in pages:
@@ -230,7 +257,7 @@ def check_seo_heads() -> list[str]:
         if is_landing and title:
             if len(title) > 70:
                 errors.append(f"{rel}: title is {len(title)} chars (max 70): {title!r}")
-            if not re.search(r"\([^)]+\)$", title):
+            if page not in state_set and not re.search(r"\([^)]+\)$", title):
                 errors.append(f"{rel}: title lacks the trailing \"(vintage)\" paren: {title!r}")
         if is_landing and desc and not 90 <= len(desc) <= 160:
             errors.append(f"{rel}: description is {len(desc)} chars (want 90-160)")
