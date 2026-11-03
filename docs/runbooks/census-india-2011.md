@@ -5,7 +5,8 @@
 - Manifest entry: `census-india-2011`
 - Publisher: Office of the Registrar General & Census Commissioner, MoHA
 - Home: https://censusindia.gov.in/
-- Cadence: 10-year (2021 round indefinitely delayed as of 2026-05)
+- Cadence: 10-year (the 2021 round is now running as Census 2027; house listing
+  April to September 2026, population enumeration February 2027)
 
 ## Phase 1 targets
 

@@ -113,7 +113,7 @@ The dashboard never queries an external source live and never reads L1/L2 direct
 
 | Source | What it gives us | Cadence | Status |
 |---|---|---|---|
-| **Census of India 2011** | Population by religion (state + district), literacy, sex ratio | 10-year (2021 round delayed indefinitely) | 38 files archived (3 core C-series tables + all 35 state/UT district MDDS); district-level pop-share complete for all states |
+| **Census of India 2011** | Population by religion (state + district), literacy, sex ratio | 10-year (2021 round now running as Census 2027) | 38 files archived (3 core C-series tables + all 35 state/UT district MDDS); district-level pop-share complete for all states |
 | **Census of India 2001** | Population, literacy, sex ratio by religion (national + states) — gives the 2001→2011 decennial trend for literacy + the 2-point urban-share trend | 10-year (prior round) | 2 files archived (C-1, C-9) |
 | **Census of India 1961 / 1971 / 1981 / 1991** | RGI primary religion volumes (1961 C-VII, 1971 Paper 2 of 1972, 1981 Paper 3 of 1984 HH-15, 1991 C-9) — feed pop-share and sex-ratio 1961-1991 (all six religions, primary) | 10-year | PDFs/XLSX archived; 1981 excludes Assam and 1991 excludes J&K (Census not held there); extractors cross-check derived sex-ratios against Sachar AT 3.8 |
 | **Census decadal religion** *(superseded)* | Former manual-entry source for pop-share 1961-1991 | 10-year | superseded by the RGI primary volumes above; kept registered for cross-validation |

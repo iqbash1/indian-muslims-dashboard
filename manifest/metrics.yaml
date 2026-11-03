@@ -102,7 +102,8 @@ metrics:
       census religion papers, 1991 C-09, 2001 C-01 and 2011 C-15. National for
       all six years; state-level for 2001 and 2011. Two all-India figures
       exclude a state where the Census could not be held: 1981 excludes Assam
-      and 1991 excludes Jammu & Kashmir. The 2021 Census is delayed.
+      and 1991 excludes Jammu & Kashmir. The round due in 2021 is now running as
+      Census 2027, with population enumeration set for February 2027.
     comparison_baselines: [hindu, all]
     phase: 1
     status: defined

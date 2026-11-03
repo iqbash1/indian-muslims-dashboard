@@ -1217,6 +1217,11 @@ sources:
     cadence: annual
     cadence_notes: |
       Reference year typically 18 months prior to publication.
+      RETIRED as a live source in Commit GO: ger-higher-ed was rebuilt on the
+      NSS 75th Gross Attendance Ratio because AISHE tagged only about 7% of
+      enrolment to a religion and published no Hindu figure. The archive stays
+      for provenance; no metric reads it, so next_expected is deliberately
+      unset and check_refresh.py should not chase a new round.
     access:
       method: web-download
       auth_required: false
@@ -1230,10 +1235,10 @@ sources:
     known_issues:
       - "Portal reorganized 2022; old report URLs broken"
       - "Smaller religious groups sometimes grouped as 'others'"
+      - "Retired: undercounts religion-tagged enrolment (see cadence_notes)"
     archive_dir: sources/aishe/
     runbook: docs/runbooks/aishe.md
     last_pulled: null
-    next_expected: "2026-06-01"
     targets:
       - target_id: report-2021-22
         description: AISHE 2021-22 Final Report

@@ -3713,10 +3713,12 @@ machine-readable summaries also live at
 
 <h2>Limitations</h2>
 <ul>
-<li>The most recent census is 2011. The 2021 round has been indefinitely
-delayed, so every Census-derived indicator (population share, sex ratio,
-literacy, urban share, district concentration) is dated and will remain so
-until the next round is released.</li>
+<li>The most recent census is 2011. The round due in 2021 was postponed
+repeatedly and is now running as Census 2027: house listing ran from April to
+September 2026, and population enumeration is set for February 2027. Religion
+tables followed the 2011 count by about four years, so every Census-derived
+indicator (population share, sex ratio, literacy, urban share, district
+concentration) stays on 2011 figures for some years yet.</li>
 <li>Several Muslim-disadvantage indicators commonly cited in news coverage,
 including share of central civil services intake, share of judicial
 appointments, and share of corporate-board seats, are not yet on the
@@ -3958,7 +3960,9 @@ def _emit_llms_txt(out_dir: pathlib.Path) -> None:
         "(CORS-enabled). CSV columns: metric_id, geography_level, geography_code, year, religion, "
         "value, denominator, source_id, source_document, methodology_note.",
         "- Comparisons are Muslim vs Hindu vs all-India; each metric shows the year its data is current to.",
-        "- The 2021 Census is delayed, so demographic metrics are 2011 or earlier.",
+        "- The census due in 2021 is now running as Census 2027 (population enumeration "
+        "February 2027), so demographic metrics stay on 2011 until its religion "
+        "tables are published.",
         "",
         "## Metrics",
     ]

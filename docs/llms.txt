@@ -7,7 +7,7 @@ muslimdata.in is a static, source-traceable dashboard of living-conditions indic
 ## Reading the data
 - Each metric has a page at /m/{id}/ and a machine-readable CSV at /canonical/{id}.csv (CORS-enabled). CSV columns: metric_id, geography_level, geography_code, year, religion, value, denominator, source_id, source_document, methodology_note.
 - Comparisons are Muslim vs Hindu vs all-India; each metric shows the year its data is current to.
-- The 2021 Census is delayed, so demographic metrics are 2011 or earlier.
+- The census due in 2021 is now running as Census 2027 (population enumeration February 2027), so demographic metrics stay on 2011 until its religion tables are published.
 
 ## Metrics
 - Muslim share of population (1961-2011; source: census-india-2011): https://muslimdata.in/m/pop-share/ | data: https://muslimdata.in/canonical/pop-share.csv
