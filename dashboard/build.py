@@ -3103,6 +3103,7 @@ if(new URLSearchParams(location.search).has('open'))location.replace('/#{mid}');
   .hero { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:8px 0 4px; }
   .hero-value { font-size:2.6rem; font-weight:700; letter-spacing:-.02em; color:var(--muslim); font-feature-settings:"tnum"; }
   .hero-unit, .hero-year { font-size:15px; color:var(--muted); font-weight:500; }
+  .data-currency { font-size:13.5px; color:var(--muted); margin:2px 0 8px; line-height:1.5; max-width:46em; }
   .polarity { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin:0 0 6px; font-weight:600; }
   .polarity span { color:var(--positive); }
   .compare { font-size:15px; color:var(--fg); margin:0 0 16px; }
@@ -3157,6 +3158,7 @@ if(new URLSearchParams(location.search).has('open'))location.replace('/#{mid}');
 <h1>{h1}</h1>
 <p class="lede">{lede}</p>
 <div class="hero"><span class="hero-value">{hero_value}</span><span class="hero-unit">{hero_unit}</span><span class="hero-year">{hero_year}</span></div>
+{currency_html}
 {polarity_html}
 {compare_html}
 <p><a class="cta" href="/#{mid}">{cta_label}</a></p>
@@ -3502,6 +3504,9 @@ def _emit_metric_landings(out_dir: pathlib.Path, view_map: dict | None = None) -
             "{hero_value}": html.escape(payload.get("hero", "n/a")),
             "{hero_unit}": html.escape(payload.get("caption", "")),
             "{hero_year}": f"({html.escape(str(yr))})" if yr else "",
+            "{currency_html}": (
+                f'<p class="data-currency">{html.escape(DATA_CURRENCY[mid])}</p>'
+                if mid in DATA_CURRENCY else ""),
             "{polarity_html}": polarity_html,
             "{compare_html}": compare_html,
             "{mid}": mid,
@@ -4456,6 +4461,32 @@ def _comp(label: str, verdict: str, detail: str, cls: str, comp_type: str | None
             f'<div class="comp-verdict">{html.escape(verdict)}</div>'
             f'<div class="comp-detail">{html.escape(detail)}</div></div>')
 
+
+# ----- Data currency note (landing pages) -----
+# Roughly 15% of search impressions carry a year ("muslim literacy rate in
+# india 2026", "how many muslim mp in india 2026"): the reader wants to know
+# what the LATEST figure is, and the page answers with a year that looks old
+# without saying why. This line answers that question above the fold.
+#
+# HONEST BY DEFAULT: an entry exists only where we have VERIFIED that no newer
+# round is published. Metrics whose source HAS moved on (nfhs-5 -> NFHS-6
+# released 2026-05-29, plfs -> calendar-2025 report, ncrb-prison -> Prison
+# Statistics 2024) deliberately have NO entry, because claiming "most recent"
+# there would be false. Add an entry only after checking the publisher.
+_CENSUS_CURRENCY = (
+    "The 2011 Census is the most recent one published. The next round, "
+    "Census 2027, enumerates in February 2027."
+)
+DATA_CURRENCY = {
+    "pop-share": _CENSUS_CURRENCY,
+    "sex-ratio": _CENSUS_CURRENCY,
+    "lit-7plus": _CENSUS_CURRENCY,
+    "urban-share": _CENSUS_CURRENCY,
+    "ls-share": "Counts are from the 2024 general election, the most recent "
+                "Lok Sabha. The next is due in 2029.",
+    "mla-share": "Seat shares count the assemblies sitting in 2026, and change "
+                 "as states go to the polls.",
+}
 
 # ----- SEO head composition (landing <title> / meta description / h1) -----
 # SEO_PHRASE: the query-shaped noun phrase people actually search, one per

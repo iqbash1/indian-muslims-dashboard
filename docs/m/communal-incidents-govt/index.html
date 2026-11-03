@@ -54,6 +54,7 @@ if(new URLSearchParams(location.search).has('open'))location.replace('/#communal
   .hero { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:8px 0 4px; }
   .hero-value { font-size:2.6rem; font-weight:700; letter-spacing:-.02em; color:var(--muslim); font-feature-settings:"tnum"; }
   .hero-unit, .hero-year { font-size:15px; color:var(--muted); font-weight:500; }
+  .data-currency { font-size:13.5px; color:var(--muted); margin:2px 0 8px; line-height:1.5; max-width:46em; }
   .polarity { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin:0 0 6px; font-weight:600; }
   .polarity span { color:var(--positive); }
   .compare { font-size:15px; color:var(--fg); margin:0 0 16px; }
@@ -218,6 +219,7 @@ if(new URLSearchParams(location.search).has('open'))location.replace('/#communal
 <h1>Communal incidents in India</h1>
 <p class="lede">Number of communal or religious rioting incidents recorded in police records each year (NCRB).</p>
 <div class="hero"><span class="hero-value">272</span><span class="hero-unit">incidents</span><span class="hero-year">(2023)</span></div>
+
 <p class="polarity"><span aria-hidden="true">↓</span> lower is better</p>
 <p class="compare">2015 → 2023: <b class="mid">789 → 272</b></p>
 <p><a class="cta" href="/#communal-incidents-govt">Explore the interactive chart, with breakdowns by state →</a></p>
