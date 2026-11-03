@@ -28,3 +28,6 @@ nada/**/*.zip
 
 # wrangler dev local state (miniflare cache) - never commit
 /.wrangler/
+
+# Weekly report output (local + CI artefact, never committed)
+/.analytics/
