@@ -16,6 +16,11 @@
   //   /assets/tour.mp4 — HTTP 206 byte-range shim (iOS Safari <video>)
   //   /mcp             — lite MCP server for AI assistants (reads docs/api/)
   "main": "worker.js",
+  // Workers Logs: /mcp is server-side, so GA4 cannot see it. The worker emits
+  // a structured {evt:"mcp", ...} object per handshake and tool call, which
+  // Workers Logs indexes by field. Free plan: 200k events/day, 3-day retention,
+  // enough to answer "is the MCP server being used, and for which metrics".
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./docs",
     "binding": "ASSETS",

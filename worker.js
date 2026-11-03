@@ -111,6 +111,20 @@ function decodeSentinel(value) {
   return value;
 }
 
+// Usage counting. AI-assistant visitors are the best-engaged traffic the site
+// gets, but /mcp is server-side so GA4 cannot see it and we were flying blind
+// on whether anyone calls it at all. A structured object (not a string) is
+// indexed by Workers Logs, so these fields are filterable in the dashboard and
+// in `wrangler tail`. In-process and non-blocking: no binding, no secret, no
+// outbound request, so this cannot slow or break a tool call.
+function logMcp(fields) {
+  try {
+    console.log({ evt: 'mcp', ...fields });
+  } catch (e) {
+    // Logging must never affect the response.
+  }
+}
+
 export async function handleMcp(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -191,6 +205,8 @@ export async function handleMcp(request, env) {
       // Mcp-Session-Id is minted, ever.
       const requested = params.protocolVersion;
       const protocolVersion = LEGACY_VERSIONS.includes(requested) ? requested : '2025-06-18';
+      logMcp({ method: 'initialize', protocol: protocolVersion,
+               client: (params.clientInfo || {}).name || 'unknown' });
       return jsonResponse(200, rpcResult(id, {
         protocolVersion,
         capabilities: { tools: {} },
@@ -340,6 +356,7 @@ function footer(entry) {
 async function handleToolCall(id, params, env) {
   const name = params.name;
   const args = params.arguments || {};
+  logMcp({ method: 'tools/call', tool: name, metric: args.id || '' });
   if (name !== 'list_metrics' && name !== 'get_metric' && name !== 'compare') {
     return toolError(id, `Unknown tool '${name}'. Available: list_metrics, get_metric, compare.`);
   }
