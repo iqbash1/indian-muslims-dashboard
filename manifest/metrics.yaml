@@ -951,11 +951,30 @@ metrics:
       Time series across four NFHS rounds: NFHS-2 (1998-99), NFHS-3 (2005-06),
       NFHS-4 (2015-16) and NFHS-5 (2019-21); years 1998/2005/2015/2020 are the
       round labels. For NFHS-5, Table 10.23.1 reports total-residence women's
-      anaemia by religion directly. NFHS changed anaemia measurement between
-      NFHS-4 and NFHS-5 (capillary vs venous blood at the same Hb <12.0 g/dl
-      cut-off), which breaks cross-round comparability, so the three pre-NFHS-5
-      rounds carry break_flag=true: do not read the 2015 -> 2020 step as a
-      pure trend.
+      anaemia by religion directly.
+
+      This series has ENDED. NFHS-6 (2023-24) did not measure haemoglobin at
+      all: its biomarker schedule covers height and weight, blood pressure,
+      random blood glucose and finger-prick samples for HIV and hepatitis B
+      and C only. The reason the government gave (Rajya Sabha unstarred
+      question 1086, 28 July 2026) is an ICMR judgement about "the reliability
+      and comparability of anaemia estimates generated using capillary blood
+      samples". That is a statement about how every round here was measured,
+      not only about the missing one, so read these figures as indicative of
+      the gap between communities rather than as precise levels. The
+      replacement ICMR survey (SAMPADA, formerly DABS-I) uses venous blood and
+      finished fieldwork in 2025, but has published nothing.
+
+      Cross-round comparability was already limited before that. Contrary to
+      an earlier version of this note, NFHS-4 and NFHS-5 used the SAME method:
+      both drew capillary blood from a finger prick and read it on a HemoCue
+      Hb 201+ analyser (NFHS-5 report FR375 and NFHS-4 report FR339, both
+      archived under sources/). What did change across rounds were the
+      mild/moderate/severe band boundaries, while the "any anaemia" cut-off
+      used here stayed at Hb <12.0 g/dl for non-pregnant and <11.0 for
+      pregnant women. NFHS-2 is a bigger break: it covered ever-married women
+      only, against all women later. The three pre-NFHS-5 rounds carry
+      break_flag=true: do not read the 2015 -> 2020 step as a pure trend.
     comparison_baselines: [hindu, all]
     phase: 1
     status: defined

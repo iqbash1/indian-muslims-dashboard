@@ -500,7 +500,7 @@ sources:
   - id: nfhs-5
     name: National Family Health Survey 5 (2019-21)
     publisher: International Institute for Population Sciences (IIPS), MoHFW
-    home_url: https://rchiips.org/nfhs/
+    home_url: https://www.nfhsiips.in/
     cadence: ~5-year
     cadence_notes: |
       NFHS-6 fieldwork underway as of 2026. Expected preliminary release 2026-27.
@@ -523,7 +523,11 @@ sources:
       - educational_attainment
     known_issues:
       - "District-level religion crosstabs not all published; some require unit-level computation"
-      - "NFHS-6 will revise definitions for several indicators; methodology break expected"
+      - "NFHS-6 (2023-24) publishes NO religion breakdown. The fact-sheet compendium released 2026-05-29 carries no religion, caste or community panel, and no full national report exists (results marked provisional, no timeline). Verified 2026-11-03."
+      - "NFHS-6 is NOT a DHS survey: IIPS ran it with no ICF/USAID involvement, so the DHS microdata route that produced our NFHS-5 religion tables does not exist for it. The DHS API lists no India 2023-24 survey (latest IA2020DHS = NFHS-5) and the IIPS data-request page states NFHS-6 data is unavailable. There is no route to NFHS-6-by-religion today. Verified 2026-11-03."
+      - "Of the five metrics this source feeds, NFHS-6 measured and published only stunting (29.3%, from 35.5%) and institutional delivery (90.6%, from 88.6%). Anaemia was never measured, IMR was handed to the SRS (which does not publish by religion) and sanitation was dropped from publication while drinking water survived."
+      - "Manipur is excluded from NFHS-6, so its all-India universe differs from NFHS-5. About 0.2% of population, below display rounding, but a real definitional difference."
+      - "home_url is unreachable from sandboxed shells (not a cert fault: -k fails too, and Wayback holds no snapshot), though the host is live on the open internet. Use the DHS Program mirror for retrieval, as docs/runbooks/nfhs-5.md directs."
     archive_dir: sources/nfhs-5/
     runbook: docs/runbooks/nfhs-5.md
     last_pulled: null
@@ -553,7 +557,7 @@ sources:
   - id: nfhs-4
     name: National Family Health Survey 4 (2015-16)
     publisher: International Institute for Population Sciences (IIPS), MoHFW
-    home_url: https://rchiips.org/nfhs/
+    home_url: https://www.nfhsiips.in/
     cadence: ~5-year
     cadence_notes: |
       Prior round to NFHS-5. Pulled for multi-round (time-series) religion
@@ -589,7 +593,7 @@ sources:
   - id: nfhs-3
     name: National Family Health Survey 3 (2005-06)
     publisher: International Institute for Population Sciences (IIPS), MoHFW
-    home_url: https://rchiips.org/nfhs/
+    home_url: https://www.nfhsiips.in/
     cadence: ~5-year
     cadence_notes: |
       Third round. Earliest round with reliably religion-disaggregated health
@@ -624,7 +628,7 @@ sources:
   - id: nfhs-2
     name: National Family Health Survey 2 (1998-99)
     publisher: International Institute for Population Sciences (IIPS), MoHFW
-    home_url: https://rchiips.org/nfhs/
+    home_url: https://www.nfhsiips.in/
     cadence: ~5-year
     cadence_notes: |
       Second round. Earliest NFHS round with haemoglobin testing — extends the

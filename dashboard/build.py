@@ -4484,6 +4484,13 @@ DATA_CURRENCY = {
     "urban-share": _CENSUS_CURRENCY,
     "ls-share": "Counts are from the 2024 general election, the most recent "
                 "Lok Sabha. The next is due in 2029.",
+    # The one entry here that is not "this is current": NFHS stopped measuring
+    # anaemia, so 2020 is the last figure there will ever be from this source.
+    # Readers arriving on a 2026 query deserve that plainly.
+    "women-anemia": "NFHS-6 (2023-24) did not measure haemoglobin, so 2019-21 "
+                    "is the last NFHS reading. ICMR cited the reliability of "
+                    "capillary-blood estimates, which qualifies these figures "
+                    "too.",
     "mla-share": "Seat shares count the assemblies sitting in 2026, and change "
                  "as states go to the polls.",
 }

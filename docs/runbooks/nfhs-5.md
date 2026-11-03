@@ -1,5 +1,54 @@
 # Runbook: NFHS-5 (2019-21)
 
+## NFHS-6 (2023-24): checked 2026-11-03, NOT usable. Do not re-investigate.
+
+Fact sheets were released 2026-05-29 and look like a refresh opportunity. They
+are not one, for three independent reasons:
+
+1. **No religion anywhere.** The 182-page fact-sheet compendium
+   (`National Family Health Survey (NFHS-6) 2023-2024 Fact Sheets.pdf`, sha256
+   `59dec561e837bea060b6684a75caca84e0c982ed9e2670848521755f2ab267f9`) contains
+   zero occurrences of religion, Hindu, Muslim or caste. Its columns are only
+   NFHS-6 urban/rural/total plus an NFHS-5 total. That is normal: NFHS religion
+   crosstabs have always lived in the full national report, not the fact sheets.
+2. **No full national report.** None published, results marked provisional, no
+   stated timeline. Asked directly for a list of dropped indicators, the
+   government declined (Rajya Sabha USQ 1886, 2026-08-04).
+3. **NFHS-6 is not a DHS survey.** The fact sheet says it was "conducted by IIPS
+   without any technical or financial support from external organizations". No
+   ICF, so no DHS standard tabulation plan and no DHS microdata: the DHS API
+   lists no India 2023-24 survey (latest is `IA2020DHS`, NFHS-5, files
+   `IAIR7E`/`IAHR7E`), and the IIPS data-request page says NFHS-6 data is
+   unavailable with no NFHS-6 option. **The route that produced our NFHS-5
+   religion tables no longer exists.**
+
+Of the five metrics this source feeds, NFHS-6 published only stunting (29.3%,
+from 35.5%) and institutional delivery (90.6%, from 88.6%). IMR was handed to
+the SRS, which does not publish by religion. Sanitation was dropped from
+publication (drinking water survived, 96.5%). Anaemia was never measured: the
+biomarker schedule is height/weight, blood pressure, random blood glucose and
+finger-prick for HIV and hepatitis B and C only.
+
+**Anaemia is terminal, not pending.** The reason given (Rajya Sabha USQ 1086,
+2026-07-28) is an ICMR judgement on "the reliability and comparability of
+anaemia estimates generated using capillary blood samples" - which is a
+statement about how NFHS always measured it. The replacement ICMR survey
+(SAMPADA, formerly DABS-I) uses venous blood, finished fieldwork in 2025, and
+has published nothing; an RTI reply of 2026-09-01 declined to explain the delay.
+It does collect religion on the same coding frame NFHS used, so a religion
+tabulation would be comparable if it ever appears. Watch for it; do not plan
+around it.
+
+**Correction logged the same day:** this metric's `methodology_notes` used to
+say NFHS-4 and NFHS-5 differed by "capillary vs venous blood". That was wrong.
+Both used capillary finger-prick blood on a HemoCue Hb 201+ analyser, confirmed
+in our own archived `india-report-fr375.pdf` and `india-report-fr339.pdf`. The
+venous method belongs to SAMPADA. The real cross-round breaks are the
+mild/moderate/severe band boundaries and NFHS-2's ever-married-women universe.
+
+**When to revisit:** only if IIPS publishes a full national NFHS-6 report. Check
+DHS Program publications for an India FR-series report dated 2026 or later.
+
 ## Source identity
 
 - Manifest entry: `nfhs-5`
