@@ -25,7 +25,11 @@
 <meta name="twitter:image" content="https://muslimdata.in/og/default.png">
 <script src="/js/analytics.js" defer></script>
 <style>
-  :root {
+
+  /* A breakdown table can be wider than a phone (pop-share's by-age table is
+     7 community columns). Scroll it inside its own box; letting it push the
+     page gives every landing a horizontal scroll. Mirrors .scorecard-scroll. */
+  .breakdown-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }  :root {
     --fg:#1a1a1a; --muted:#666; --bg:#fafaf7; --card:#fff; --rule:#e6e3da;
     --muslim:#7b1d22; --accent:#2c5f8a; --positive:#065F46; --negative:#991B1B;
   }
@@ -89,6 +93,33 @@
   .state-table td:first-child { white-space: normal; }
   .state-na { color: var(--muted); font-style: italic; }
   .state-split { white-space: nowrap; }
+  /* Phone layout. The 4-column table is 475px wide and was overflowing a
+     375px viewport, pushing the Hindu and Year columns off-screen and giving
+     the whole page a horizontal scroll: the same failure the scorecard hit
+     (see .scorecard-scroll). A side-scroll would stop the page breaking but
+     would still hide the Muslim-vs-Hindu comparison, which is the reason the
+     page exists, so each row becomes a stacked block instead. */
+  @media (max-width: 560px) {
+    .state-table, .state-table tbody, .state-table tr, .state-table td {
+      display: block; width: auto;
+    }
+    .state-table tr:first-child { display: none; }          /* header row */
+    .state-table tr {
+      border-bottom: 1px solid var(--rule); padding: 10px 0;
+    }
+    .state-table tr:last-child { border-bottom: 0; }
+    .state-table td { border: 0; padding: 1px 0; text-align: left; }
+    .state-table td.st-name {
+      font-weight: 600; white-space: normal; margin-bottom: 2px;
+    }
+    .state-table td.st-val::before {
+      content: attr(data-label) " ";
+      color: var(--muted); font-weight: 500;
+    }
+    .state-table td.st-val { display: inline-block; margin-right: 14px; }
+    .state-table td.st-year { color: var(--muted); font-size: 13px; }
+    .state-split { white-space: normal; }
+  }
   .state-note { font-size: 14px; color: var(--fg); background: #f4f7fa;
     border-left: 3px solid var(--accent); border-radius: 6px;
     padding: 10px 14px; margin: 14px 0; line-height: 1.55; max-width: 56em; }
@@ -122,16 +153,16 @@
     <a href="/">Dashboard</a>
     <a href="/about/">About</a>
   </nav>
-  <p class="masthead-meta">Last updated 3 November 2026</p>
+  <p class="masthead-meta">Last updated 29 December 2026</p>
 </div>
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">Muslims in Telangana</span></nav>
 <h1>Muslims in Telangana</h1>
 <p class="lede">How Muslims in Telangana compare on the indicators this dashboard tracks, drawn from primary government sources.</p>
 <p class="state-note">Telangana was formed in 2014, after the 2011 Census, so its Census-derived figures (population share, sex ratio, literacy, urban share) are counted under undivided Andhra Pradesh and are not shown separately here.</p>
-<h2>Latest figures for Telangana</h2><table class="state-table"><tr><th>Indicator</th><th>Muslim</th><th>Hindu</th><th>Year</th></tr><tr><td><a href="/m/pop-share/">Muslim share of population</a></td><td>12.7%</td><td><span class="state-na">not published</span></td><td>2011</td></tr><tr><td><a href="/m/mpce/">Monthly spending per person</a></td><td><span class="state-split">urban INR 6,632, rural INR 5,059</span></td><td><span class="state-na">not published</span></td><td>2023</td></tr><tr><td><a href="/m/mla-share/">Muslim share of state assemblies</a></td><td>5.9%</td><td><span class="state-na">not published</span></td><td>2023</td></tr></table>
+<h2>Latest figures for Telangana</h2><table class="state-table"><tr><th>Indicator</th><th>Muslim</th><th>Hindu</th><th>Year</th></tr><tr><td class="st-name"><a href="/m/pop-share/">Muslim share of population</a></td><td class="st-val" data-label="Muslim">12.7%</td><td class="st-val" data-label="Hindu"><span class="state-na">not published</span></td><td class="st-year">2011</td></tr><tr><td class="st-name"><a href="/m/mpce/">Monthly spending per person</a></td><td class="st-val" data-label="Muslim"><span class="state-split">urban INR 6,632, rural INR 5,059</span></td><td class="st-val" data-label="Hindu"><span class="state-na">not published</span></td><td class="st-year">2023</td></tr><tr><td class="st-name"><a href="/m/mla-share/">Muslim share of state assemblies</a></td><td class="st-val" data-label="Muslim">5.9%</td><td class="st-val" data-label="Hindu"><span class="state-na">not published</span></td><td class="st-year">2023</td></tr></table>
 <p class="src-note">Where the Hindu column reads &quot;not published&quot;, the source does not report that indicator by religion at state level. The national page for each indicator carries the full community comparison.</p><p class="src-note">Each indicator links to its own page, where the method, the primary source and a downloadable CSV are set out.</p>
 <hr>
-<footer><p>Every value traces to a primary source with the original file archived and checksummed. muslimdata.in is independent, non-commercial, and <a href="https://github.com/iqbash1/indian-muslims-dashboard">open source</a>. Last updated 3 November 2026.</p></footer>
+<footer><p>Every value traces to a primary source with the original file archived and checksummed. muslimdata.in is independent, non-commercial, and <a href="https://github.com/iqbash1/indian-muslims-dashboard">open source</a>. Last updated 29 December 2026.</p></footer>
 </div>
 </body>
 </html>

@@ -147,6 +147,47 @@ def run() -> int:
             check("landing page is not a redirect stub",
                   page.locator("meta[http-equiv='refresh']").count() == 0)
 
+            # --- phone layout -------------------------------------------
+            # 84% of real traffic is mobile, and in December 2026 all 36 state
+            # pages plus /m/pop-share/ were silently pushing the page sideways
+            # at 375px: the Hindu column, the whole point of the site, sat
+            # off-screen. Nothing here looked at a phone, so it shipped. A page
+            # whose scrollWidth exceeds its viewport has a layout bug.
+            phone = browser.new_page(viewport={"width": 375, "height": 812})
+            phone.route("**/*", lambda route: (
+                route.fulfill(status=204, body="") if any(h in route.request.url for h in _THIRD_PARTY)
+                else route.continue_()))
+            overflowing = []
+            for path in ("/", "/about/", "/m/lit-7plus/", "/m/pop-share/",
+                         "/m/mla-share/", "/s/kerala/", "/s/uttar-pradesh/"):
+                phone.goto(BASE + path, wait_until="networkidle")
+                over = phone.evaluate(
+                    "() => document.documentElement.scrollWidth"
+                    " - document.documentElement.clientWidth")
+                if over > 1:
+                    overflowing.append(f"{path} (+{over}px)")
+            check("no page overflows a 375px phone viewport", not overflowing)
+            if overflowing:
+                print("  overflowing:", ", ".join(overflowing))
+
+            # The comparison must be readable on a phone, not merely fit: the
+            # stacked state-table rows carry the Hindu figure inline.
+            phone.goto(BASE + "/s/kerala/", wait_until="networkidle")
+            hidden = phone.evaluate("""() => {
+                const vw = document.documentElement.clientWidth;
+                let off = 0;
+                for (const td of document.querySelectorAll(
+                        '.state-table td.st-val[data-label="Hindu"]')) {
+                    const t = td.textContent.trim();
+                    if (!t || t.toLowerCase().includes('not published')) continue;
+                    const r = td.getBoundingClientRect();
+                    if (r.width === 0 || r.right > vw + 1) off++;
+                }
+                return off;
+            }""")
+            check("state page shows the Hindu figure on a phone", hidden == 0)
+            phone.close()
+
             browser.close()
     finally:
         httpd.shutdown()

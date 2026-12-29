@@ -3050,7 +3050,11 @@ def _emit_metric_stubs(out_dir: pathlib.Path, view_map: dict | None = None) -> i
 # Landing-page CSS, shared by LANDING_TEMPLATE and STATE_TEMPLATE via the
 # /*LANDING_CSS*/ marker (same trick as /*NARRATIVE_CSS*/) so a state page
 # cannot drift visually from a metric page.
-LANDING_CSS = """  :root {
+LANDING_CSS = """
+  /* A breakdown table can be wider than a phone (pop-share's by-age table is
+     7 community columns). Scroll it inside its own box; letting it push the
+     page gives every landing a horizontal scroll. Mirrors .scorecard-scroll. */
+  .breakdown-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }  :root {
     --fg:#1a1a1a; --muted:#666; --bg:#fafaf7; --card:#fff; --rule:#e6e3da;
     --muslim:#7b1d22; --accent:#2c5f8a; --positive:#065F46; --negative:#991B1B;
   }
@@ -3270,7 +3274,12 @@ def _landing_breakdowns(m: dict, views: list) -> str:
         # so drop the canvas wrapper and keep the full community table.
         inner = re.sub(r'<div class="card-chartwrap".*?</div>', '', inner, flags=re.S)
         sub = f'<span class="breakdown-sub">{html.escape(v["sub"])}</span>' if v.get("sub") else ""
-        parts.append(f'<section class="breakdown"><h2>{html.escape(v["label"])}{sub}</h2>{inner}</section>')
+        # Breakdown tables can be far wider than a phone (pop-share's by-age
+        # table is 7 community columns, 515px). Scroll them inside their own
+        # box rather than letting them force a horizontal scroll on the whole
+        # page, which is what .scorecard-scroll already does for the scorecard.
+        parts.append(f'<section class="breakdown"><h2>{html.escape(v["label"])}{sub}</h2>'
+                     f'<div class="breakdown-scroll">{inner}</div></section>')
     return "".join(parts)
 
 
@@ -4182,6 +4191,33 @@ STATE_TEMPLATE = """<!DOCTYPE html>
   .state-table td:first-child { white-space: normal; }
   .state-na { color: var(--muted); font-style: italic; }
   .state-split { white-space: nowrap; }
+  /* Phone layout. The 4-column table is 475px wide and was overflowing a
+     375px viewport, pushing the Hindu and Year columns off-screen and giving
+     the whole page a horizontal scroll: the same failure the scorecard hit
+     (see .scorecard-scroll). A side-scroll would stop the page breaking but
+     would still hide the Muslim-vs-Hindu comparison, which is the reason the
+     page exists, so each row becomes a stacked block instead. */
+  @media (max-width: 560px) {
+    .state-table, .state-table tbody, .state-table tr, .state-table td {
+      display: block; width: auto;
+    }
+    .state-table tr:first-child { display: none; }          /* header row */
+    .state-table tr {
+      border-bottom: 1px solid var(--rule); padding: 10px 0;
+    }
+    .state-table tr:last-child { border-bottom: 0; }
+    .state-table td { border: 0; padding: 1px 0; text-align: left; }
+    .state-table td.st-name {
+      font-weight: 600; white-space: normal; margin-bottom: 2px;
+    }
+    .state-table td.st-val::before {
+      content: attr(data-label) " ";
+      color: var(--muted); font-weight: 500;
+    }
+    .state-table td.st-val { display: inline-block; margin-right: 14px; }
+    .state-table td.st-year { color: var(--muted); font-size: 13px; }
+    .state-split { white-space: normal; }
+  }
   .state-note { font-size: 14px; color: var(--fg); background: #f4f7fa;
     border-left: 3px solid var(--accent); border-radius: 6px;
     padding: 10px 14px; margin: 14px 0; line-height: 1.55; max-width: 56em; }
@@ -4277,9 +4313,15 @@ def _emit_state_pages(out_dir: pathlib.Path) -> int:
             else:
                 hindu = '<span class="state-na">not published</span>'
                 any_missing = True
+            # data-label lets the narrow-screen rule prefix each value with
+            # the column it came from once the row stacks (below 560px the
+            # header row is hidden, so the numbers would otherwise be unlabelled).
             rows.append(
-                f'<tr><td><a href="/m/{html.escape(mid)}/">{html.escape(names.get(mid, mid))}</a></td>'
-                f'<td>{muslim}</td><td>{hindu}</td><td>{rec["year"]}</td></tr>')
+                f'<tr><td class="st-name">'
+                f'<a href="/m/{html.escape(mid)}/">{html.escape(names.get(mid, mid))}</a></td>'
+                f'<td class="st-val" data-label="Muslim">{muslim}</td>'
+                f'<td class="st-val" data-label="Hindu">{hindu}</td>'
+                f'<td class="st-year">{rec["year"]}</td></tr>')
 
         table_html = (
             f'<h2>Latest figures for {html.escape(name)}</h2>'
